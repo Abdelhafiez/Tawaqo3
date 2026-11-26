@@ -1,0 +1,19 @@
+{
+  "name": "@tawaqo3/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pure shared logic: Dixon-Coles evaluator, score-matrix maths, Elo (later: blending, calibration)",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/*.test.ts"
+  },
+  "dependencies": { "zod": "^4.1.0" },
+  "devDependencies": { "@types/node": "^22.0.0", "tsx": "^4.19.0", "typescript": "^5.8.0" }
+}

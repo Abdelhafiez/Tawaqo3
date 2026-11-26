@@ -1,0 +1,36 @@
+{
+  "name": "@tawaqo3/db",
+  "version": "0.0.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch --preserveWatchOutput",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx src/scripts/migrate.ts",
+    "db:seed": "tsx src/scripts/seed.ts",
+    "db:studio": "drizzle-kit studio",
+    "db:reset": "tsx src/scripts/reset.ts",
+    "db:load-params": "tsx src/scripts/load-params.ts"
+  },
+  "dependencies": {
+    "@tawaqo3/contracts": "workspace:*",
+    "drizzle-orm": "^0.45",
+    "postgres": "^3.4.9",
+    "@tawaqo3/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "drizzle-kit": "^0.31",
+    "tsx": "^4.23.15",
+    "typescript": "^5.8.0"
+  }
+}

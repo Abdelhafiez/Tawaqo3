@@ -1,0 +1,33 @@
+# Fixed project name: containers/volumes stay "tawaqo3_*" whatever the folder is called
+name: tawaqo3
+
+# Local development services. Ports avoid the defaults (5432, 6379) in case they are already in use.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: tawaqo3
+      POSTGRES_PASSWORD: tawaqo3
+      POSTGRES_DB: tawaqo3
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tawaqo3 -d tawaqo3"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  postgres-data:

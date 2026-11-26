@@ -1,0 +1,26 @@
+{
+  "name": "tawaqo3",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev": "turbo run dev --continue",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:generate": "pnpm --filter @tawaqo3/db db:generate",
+    "db:migrate": "pnpm --filter @tawaqo3/db db:migrate",
+    "db:seed": "pnpm --filter @tawaqo3/db db:seed",
+    "db:studio": "pnpm --filter @tawaqo3/db db:studio",
+    "db:reset": "pnpm --filter @tawaqo3/db db:reset",
+    "db:load-params": "pnpm --filter @tawaqo3/db db:load-params",
+    "model:fit": "cd model && uv run python -m model.fit",
+    "model:test": "cd model && uv run python -m unittest"
+  },
+  "devDependencies": {
+    "turbo": "^2.5.0",
+    "typescript": "^5.8.0"
+  }
+}
