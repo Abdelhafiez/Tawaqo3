@@ -14,14 +14,7 @@ Files: `apps/api/Dockerfile`, `deploy/compose.yml`, `deploy/Caddyfile`, `deploy/
 
 1. Create a project at neon.tech (region close to the VM). Copy the **direct** connection string
    (turn off "Connection pooling"); it ends in `?sslmode=require`.
-2. From your machine, create the tables and load data:
-   ```bash
-   DATABASE_URL='<neon-url>' pnpm db:migrate
-   DATABASE_URL='<neon-url>' API_FOOTBALL_KEY=... DATA_SOURCE=postgres pnpm --filter api ingest sync-leagues
-   DATABASE_URL='<neon-url>' API_FOOTBALL_KEY=... DATA_SOURCE=postgres pnpm --filter api ingest sync-fixtures epl all
-   pnpm model:fit && DATABASE_URL='<neon-url>' pnpm db:load-params
-   ```
-   (Later deploys run migrations automatically.)
+2. Nothing else here: `deploy/deploy.sh` creates the tables, and the first data load runs on the VM (step 2.6).
 
 ## 2. VM (Oracle Cloud Always Free)
 
@@ -36,13 +29,28 @@ Files: `apps/api/Dockerfile`, `deploy/compose.yml`, `deploy/Caddyfile`, `deploy/
    VM's public IP.
 5. On the VM:
    ```bash
-   git clone git@github.com:Abdelhafiez/Tawaqo3.git tawaqo3 && cd tawaqo3   # add a deploy key if private
+   git clone https://github.com/Abdelhafiez/Tawaqo3.git tawaqo3 && cd tawaqo3
    bash deploy/setup-vm.sh          # Docker, iptables for 80/443, swap; log out and back in after
    cp deploy/.env.example deploy/.env && nano deploy/.env
    bash deploy/deploy.sh
    curl https://<API_DOMAIN>/api/v1/health
    ```
    Updates: `bash deploy/deploy.sh` again (pull, build, migrate, restart).
+6. First data load, on the VM inside the API container (afterwards the scheduled jobs keep it current):
+   ```bash
+   c="docker compose -f deploy/compose.yml"
+   $c run --rm api node dist/cli/ingest.js sync-leagues
+   $c run --rm api node dist/cli/ingest.js sync-fixtures epl all
+   ```
+   Model params, from your machine (official Node 22, not the distro build):
+   `pnpm model:fit && DATABASE_URL='<neon-url>' pnpm db:load-params`
+
+| Symptom | Likely cause |
+|---|---|
+| `curl` times out | ports not open: cloud security list, or re-run `setup-vm.sh` (VM iptables) |
+| TLS / certificate error | DNS not pointing at the VM yet: `$c logs caddy` |
+| `database: down` | wrong `DATABASE_URL`, or the pooled string: `$c logs api` |
+| API restarting | an env var failed validation: `$c logs api` |
 
 Useful: `docker compose -f deploy/compose.yml logs -f api`, `... ps`, `... restart api`.
 
