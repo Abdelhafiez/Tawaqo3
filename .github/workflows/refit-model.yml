@@ -1,0 +1,32 @@
+# Weekly Dixon-Coles + Elo refit (stand-in for the T20 refit-model job until it exists in NestJS).
+# Needs the repository secret DATABASE_URL (Neon direct connection string).
+name: refit-model
+
+on:
+  schedule:
+    - cron: "0 4 * * 2" # Tuesdays 04:00 UTC, after the weekend and Monday games
+  workflow_dispatch:
+
+jobs:
+  refit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: model/uv.lock
+      - run: pnpm install --frozen-lockfile --filter "@tawaqo3/db..."
+      - run: pnpm --filter "@tawaqo3/db..." build
+      - run: pnpm model:test
+      - run: pnpm model:fit
+      - run: pnpm db:load-params
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          NODE_ENV: production
