@@ -36,14 +36,14 @@ TypeScript everywhere except the statistical model (small Python package).
 | Backend: API + jobs | NestJS, one app at launch: REST controllers under `/api/v1`, BullMQ processors via `@nestjs/bullmq`, cron via `@nestjs/schedule`. Split jobs into a second NestJS app only when they need to scale separately |
 | Contracts | Zod schemas in `packages/contracts`, shared by web, api, mobile; used in NestJS through `nestjs-zod` (no class-validator DTOs) |
 | Jobs / queues | BullMQ on Redis, inside the NestJS app |
-| Database | Postgres (Supabase or Neon) + Drizzle ORM |
-| Cache / rate limit | Redis (Upstash) |
+| Database | Postgres (Neon free tier in production) + Drizzle ORM |
+| Cache / rate limit | Redis (self-hosted on the API VM; BullMQ's polling would exhaust Upstash's free tier) |
 | Statistical model | Python: pandas, scipy/statsmodels (Dixon-Coles) + Elo; params exported as JSON |
 | Decision layer | TypeSafe Jev through Vercel AI Gateway, `@typesafe-ai/sdk` |
 | Orchestration / explanations | LangChain.js + a small hosted LLM |
 | Data | API-Football (live); football-data.co.uk CSVs (3–5 past PL seasons, training/backtests) |
 | Mobile (Phase 3) | Expo + React Native, Expo Router, TanStack Query, NativeWind, EAS |
-| Hosting | Vercel Hobby (web) + Railway/Fly (NestJS API + jobs, Python) |
+| Hosting | Free tiers only: Vercel Hobby (web), Oracle Cloud Always Free VM (NestJS API + jobs + Redis via Docker Compose + Caddy), GitHub Actions (weekly Python refit). See `docs/deployment.md` |
 | Monitoring | Sentry, PostHog, structured logs |
 | Repo | Turborepo + pnpm monorepo |
 
@@ -286,6 +286,7 @@ pnpm model:fit      # download/refresh football-data.co.uk CSVs, fit Dixon-Coles
 pnpm model:test     # Python model tests (unittest)
 pnpm db:load-params # store model/out/params.json as a new model_params version (skips an already-loaded export)
 cd model && uv run python -m model.backtest # walk-forward backtest (T21, not built yet)
+bash deploy/deploy.sh   # on the VM: pull, build, migrate, restart the API stack (docs/deployment.md)
 ```
 
 Keep this section updated when scripts change.
@@ -313,9 +314,9 @@ Status lives in the shared task tracker; this list is the order to build in.
 
 **Setup (week 1)**
 - [ ] T01 Turborepo + pnpm monorepo (web, api, contracts, db, core, model)
-- [ ] T02 Vercel project (web), Railway NestJS app (API + jobs), dev/staging/prod envs
+- [ ] T02 Vercel project (web), Oracle VM for the NestJS app (API + jobs), dev/staging/prod envs
 - [ ] T03 Postgres + Drizzle baseline
-- [ ] T04 NestJS skeleton (config, health check, nestjs-zod validation) + Upstash Redis + BullMQ queues via `@nestjs/bullmq`
+- [ ] T04 NestJS skeleton (config, health check, nestjs-zod validation) + Redis + BullMQ queues via `@nestjs/bullmq`
 - [ ] T05 CI: lint, typecheck, tests, migrations
 - [ ] T06 Sentry + structured logging
 

@@ -1,0 +1,15 @@
+# Keep the API image build context small and free of secrets
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/*.tsbuildinfo
+.git
+.env
+**/.env
+**/.env.*
+!**/.env.example
+model
+docs
+deploy
+apps/web
